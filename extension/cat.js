@@ -44,8 +44,10 @@
     </svg>`;
 
   const host = document.createElement('focus-cat');
-  host.style.cssText =
-    'all: initial; position: fixed; inset: 0; pointer-events: none; z-index: 2147483647;';
+  // !important so a page stylesheet (or a quick edit in DevTools) can't hide it.
+  const HOST_CSS = ['all: initial', 'position: fixed', 'inset: 0', 'pointer-events: none', 'z-index: 2147483647',
+    'display: block', 'visibility: visible', 'opacity: 1'].map((d) => `${d} !important`).join('; ');
+  host.style.cssText = HOST_CSS;
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `
     <style>
@@ -116,7 +118,7 @@
         display: inline-block; padding: 22px 34px; border-radius: 10px; background: #f3d9a4; color: #3b2412;
         border: 6px solid #8a5a2b; box-shadow: 0 10px 30px rgba(0,0,0,.45); transform: rotate(-3deg);
         font: 900 clamp(28px, 6vw, 64px)/1.05 system-ui, -apple-system, "Segoe UI", sans-serif;
-        letter-spacing: .02em; text-transform: uppercase;
+        letter-spacing: .02em; text-transform: uppercase; max-width: 9.5em;
       }
       .sign-msg .posts { display: flex; justify-content: center; gap: 70px; height: 46px; }
       .sign-msg .posts i { width: 10px; background: #8a5a2b; border-radius: 0 0 4px 4px; }
@@ -141,12 +143,24 @@
       <div class="close-msg">Break's over.<small>Back to work. Miso has spoken.</small></div>
       <div class="cover-msg"><div class="cat-big">${CAT_SVG}</div>
         <div class="say">Miso is lying on this page.<small>Close the tab. She gets up once you've been away a while.</small></div></div>
-      <div class="sign-msg"><div class="board">Time to<br>lock in</div>
+      <div class="sign-msg"><div class="board"></div>
         <div class="posts"><i></i><i></i></div><div class="cat-sign">${CAT_SVG}</div>
         <small>This page is closed until your break budget refills.</small></div>
     </div>
     <div class="eater">${CAT_SVG}<b>gulp.</b></div>`;
-  (document.body ?? document.documentElement).appendChild(host);
+  const parent = document.body ?? document.documentElement;
+  parent.appendChild(host);
+
+  // Deleting the overlay or editing its style in DevTools just puts it back. Only the host
+  // and its parent are watched, so the page's own DOM churn costs nothing here.
+  // shortcut: disabling the extension or removing the parent element still gets around it; it's a nudge, not a lock.
+  const hostCss = host.style.cssText; // as the browser normalised it
+  const guard = () => {
+    if (!host.isConnected) parent.appendChild(host);
+    if (host.style.cssText !== hostCss) host.style.cssText = HOST_CSS;
+  };
+  new MutationObserver(guard).observe(parent, { childList: true });
+  new MutationObserver(guard).observe(host, { attributes: true });
 
   const $ = (sel) => root.querySelector(sel);
   const perch = $('.perch');
@@ -209,10 +223,15 @@
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Swallow keys and scrolling so the page underneath can't be used.
+  const SIGNS = [
+    'Time to lock in', 'Back to work', 'Feed is closed', 'Not today', 'Go do the thing',
+    'Scroll later', 'Break is over', 'Future you says thanks',
+  ];
   const BLOCKED_EVENTS = ['keydown', 'keypress', 'wheel', 'touchmove'];
   const swallow = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
   function block() {
     blocked = true;
+    $('.board').textContent = SIGNS[Math.floor(Math.random() * SIGNS.length)];
     cancelAnims(cat, slashes); // the screen has its own cat
     hideCat();
     for (const m of document.querySelectorAll('video, audio')) m.pause();
