@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Cat demo</title>
+  <style>
+    body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: #fafafa; color: #222; }
+    .panel { position: sticky; top: 0; z-index: 1; background: #fff; border-bottom: 1px solid #ddd; padding: 12px 16px; }
+    .panel h1 { margin: 0 0 4px; font-size: 16px; }
+    .panel p { margin: 0 0 8px; color: #666; font-size: 13px; }
+    .panel button { margin: 0 6px 6px 0; padding: 6px 10px; border-radius: 6px; border: 1px solid #bbb; background: #fff; cursor: pointer; font: inherit; font-size: 13px; }
+    #log { font: 12px/1.4 ui-monospace, Consolas, monospace; color: #555; max-height: 60px; overflow: auto; }
+    .feed { max-width: 420px; margin: 16px auto; padding: 0 16px; }
+    .post { background: #fff; border: 1px solid #e3e3e3; border-radius: 10px; margin-bottom: 16px; overflow: hidden; }
+    .post .pic { aspect-ratio: 1; }
+    .post .cap { padding: 10px 12px; color: #444; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>Focus Cat: animation demo</h1>
+    <p>A fake <code>chrome.runtime</code> plays the worker's role. The feed below stands in for an Instagram page (fictional placeholder, not Instagram).</p>
+    <button data-send='{"type":"status","phase":"warn","leftMs":120000,"warnBeforeMs":120000}'>Warn: 2 min left</button>
+    <button data-send='{"type":"status","phase":"warn","leftMs":6000,"warnBeforeMs":120000}'>Warn, pounce in 6 s</button>
+    <button data-send='{"type":"status","phase":"pounce","leftMs":0,"warnBeforeMs":120000}'>Return with empty budget</button>
+    <button data-send='{"type":"pause"}'>Pause (switched away)</button>
+    <div id="log"></div>
+  </div>
+  <div class="feed" id="feed"></div>
+
+  <script>
+    // Fake feed so there's something to scroll behind the cat.
+    const hues = [12, 48, 160, 205, 265, 320];
+    const feed = document.getElementById('feed');
+    for (let i = 0; i < 12; i++) {
+      const h = hues[i % hues.length];
+      feed.insertAdjacentHTML('beforeend',
+        `<div class="post"><div class="pic" style="background:linear-gradient(135deg,hsl(${h} 70% 70%),hsl(${h + 40} 70% 55%))"></div>` +
+        `<div class="cap">Placeholder post #${i + 1}. Just one more scroll…</div></div>`);
+    }
+
+    // Stand-in for the service worker.
+    const listeners = [];
+    const logEl = document.getElementById('log');
+    const log = (t) => { logEl.textContent = `${new Date().toLocaleTimeString()}  ${t}\n` + logEl.textContent; };
+    const fakeChrome = {
+      runtime: {
+        async sendMessage(msg) {
+          log(`page → worker: ${msg.type}`);
+          if (msg.type === 'hello') return { type: 'pause' };
+          if (msg.type === 'pounced') {
+            log('worker: budget is spent, the real extension would close this tab now (demo resets instead)');
+            return { closed: false };
+          }
+          return {};
+        },
+        onMessage: { addListener: (fn) => listeners.push(fn) },
+      },
+    };
+    try { window.chrome = fakeChrome; } catch {}
+    if (window.chrome !== fakeChrome) Object.defineProperty(window, 'chrome', { value: fakeChrome, configurable: true });
+
+    document.querySelectorAll('[data-send]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const msg = JSON.parse(btn.dataset.send);
+        log(`worker → page: ${msg.type}${msg.phase ? ' (' + msg.phase + ')' : ''}`);
+        listeners.forEach((fn) => fn(msg));
+      }));
+  </script>
+  <script src="../extension/cat.js"></script>
+</body>
+</html>

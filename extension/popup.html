@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Focus Cat</title>
+  <style>
+    :root {
+      --bg: #fffdf7; --fg: #1d1d22; --muted: #6b6b75; --track: #ece8df;
+      --ok: #3f9d6b; --warn: #d9902f; --out: #e0485f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #1b1b21; --fg: #f2efe9; --muted: #a3a3ad; --track: #2e2e37; }
+    }
+    body { margin: 0; width: 260px; padding: 16px; background: var(--bg); color: var(--fg);
+           font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    h1 { margin: 0 0 12px; font-size: 15px; }
+    .big { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .big span { font-size: 16px; font-weight: 500; color: var(--muted); }
+    .bar { height: 8px; border-radius: 4px; background: var(--track); margin: 8px 0 10px; overflow: hidden; }
+    .fill { height: 100%; width: 0; background: var(--ok); transition: width 300ms, background 300ms; }
+    .fill.warn { background: var(--warn); }
+    .fill.pounce { background: var(--out); }
+    #line { color: var(--muted); min-height: 1.4em; }
+    button { margin-top: 12px; width: 100%; padding: 8px; border-radius: 8px; border: 0;
+             background: var(--fg); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: .4; cursor: default; }
+    #settings { background: none; color: var(--muted); text-decoration: underline; margin-top: 4px; padding: 4px; font-weight: 400; }
+    #note { margin-top: 8px; font-size: 12px; color: var(--muted); min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <h1>Focus Cat</h1>
+  <div class="big" id="used">0:00 <span>/ 10:00</span></div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div id="line">Loading…</div>
+  <button id="snooze" disabled>5 more minutes</button>
+  <div id="note"></div>
+  <button id="settings">Sites and times…</button>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

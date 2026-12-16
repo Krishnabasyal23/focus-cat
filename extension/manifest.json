@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Focus Cat",
+  "version": "0.2.0",
+  "description": "A cat that pounces on your distracting tabs when your break budget runs out. You pick the sites and the times.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage", "alarms", "idle", "scripting"],
+  "host_permissions": ["*://*.instagram.com/*"],
+  "optional_host_permissions": ["*://*/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "Focus Cat",
+    "default_popup": "popup.html"
+  }
+}

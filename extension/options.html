@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Focus Cat settings</title>
+  <style>
+    :root { --bg: #fffdf7; --fg: #1d1d22; --muted: #6b6b75; --line: #ddd8cc; --out: #c0364d; --ok: #2f7f55; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #1b1b21; --fg: #f2efe9; --muted: #a3a3ad; --line: #3a3a44; --out: #ff7d8f; --ok: #6fd29d; }
+    }
+    body { margin: 0; background: var(--bg); color: var(--fg);
+           font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 460px; margin: 40px auto; padding: 0 16px; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    p.lead { color: var(--muted); margin: 0 0 24px; }
+    label { display: block; font-weight: 600; margin: 18px 0 6px; }
+    .hint { font-weight: 400; color: var(--muted); font-size: 13px; }
+    option { background: var(--bg); }
+    textarea, input, select { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid var(--line);
+                      border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+    textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+    .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    button { margin-top: 24px; padding: 10px 18px; border: 0; border-radius: 8px; background: var(--fg);
+             color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
+    #msg { margin-top: 14px; min-height: 1.5em; white-space: pre-line; }
+    #msg.error { color: var(--out); }
+    #msg.ok { color: var(--ok); }
+    @media (max-width: 420px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Focus Cat settings</h1>
+    <p class="lead">Pick the sites Miso watches and how long your break is. The budget is shared across all of them.</p>
+    <form id="form">
+      <label for="hosts">Sites <span class="hint">one per line, e.g. tiktok.com (subdomains count too)</span></label>
+      <textarea id="hosts" spellcheck="false"></textarea>
+      <div class="row">
+        <div>
+          <label for="limit">Budget <span class="hint">min</span></label>
+          <input id="limit" type="number" min="0.1" max="1440" step="any" required>
+        </div>
+        <div>
+          <label for="warn">Warn before <span class="hint">min</span></label>
+          <input id="warn" type="number" min="0" max="1440" step="any" required>
+        </div>
+        <div>
+          <label for="cooldown">Refill after <span class="hint">min away</span></label>
+          <input id="cooldown" type="number" min="0.1" max="1440" step="any" required>
+        </div>
+      </div>
+      <label for="cat">Your cat</label>
+      <select id="cat">
+        <option value="black">Black cat</option>
+        <option value="orange">Orange tabby</option>
+        <option value="grey">Grey cat</option>
+        <option value="white">White cat</option>
+        <option value="sphynx">Sphynx (hairless)</option>
+      </select>
+      <label for="style">When time is up</label>
+      <select id="style">
+        <option value="close">Miso pounces and closes the tab</option>
+        <option value="cover">Miso lies across the whole page</option>
+        <option value="sign">Miso blocks the page with a "Time to lock in" sign</option>
+      </select>
+      <button type="submit">Save</button>
+      <div id="msg" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+  <script src="options.js" type="module"></script>
+</body>
+</html>
