@@ -1,0 +1,11 @@
+{
+  "name": "focus-cat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser extension: a cat that pounces on your distracting tabs when your break budget runs out.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "license": "MIT"
+}
