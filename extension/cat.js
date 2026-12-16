@@ -108,10 +108,9 @@
       .curtain[data-style="close"] .close-msg,
       .curtain[data-style="cover"] .cover-msg,
       .curtain[data-style="sign"] .sign-msg { display: block; }
-      .curtain[data-style="cover"] { background: #f7ecd9; color: #2a2230; }
+      .curtain[data-style="cover"] { background: #f7ecd9; color: #2a2230; place-items: start center; }
       .cover-msg .cat-big { position: fixed; inset: 12vh 4vw 0; }
       .cover-msg .say { position: relative; padding-top: 4vh; }
-      .curtain[data-style="cover"] { place-items: start center; }
       .cover-msg svg, .sign-msg svg { width: 100%; height: 100%; overflow: visible; }
       .sign-msg .board {
         display: inline-block; padding: 22px 34px; border-radius: 10px; background: #f3d9a4; color: #3b2412;
@@ -200,23 +199,25 @@
   function reset() {
     pouncing = false;
     pounceRun++;
-    for (const el of [cat, slashes, ...root.querySelectorAll('.slash')]) {
-      el.getAnimations().forEach((a) => a.cancel());
-    }
+    cancelAnims(cat, slashes, ...root.querySelectorAll('.slash'));
     curtain.classList.remove('shown');
     unblock();
     hideCat();
   }
 
+  const cancelAnims = (...els) => els.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   // Swallow keys and scrolling so the page underneath can't be used.
+  const BLOCKED_EVENTS = ['keydown', 'keypress', 'wheel', 'touchmove'];
   const swallow = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
   function block() {
     blocked = true;
-    for (const el of [cat, slashes]) el.getAnimations().forEach((a) => a.cancel()); // the screen has its own cat
+    cancelAnims(cat, slashes); // the screen has its own cat
     hideCat();
     for (const m of document.querySelectorAll('video, audio')) m.pause();
     curtain.addEventListener('mousemove', onTease);
-    for (const t of ['keydown', 'keypress', 'wheel', 'touchmove']) {
+    for (const t of BLOCKED_EVENTS) {
       addEventListener(t, swallow, { capture: true, passive: false });
     }
   }
@@ -251,11 +252,12 @@
     eaten = true;
     const run = pounceRun;
     eater.classList.add('on');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!reducedMotion()) {
       const from = `translate(${innerWidth / 2 - 60}px, ${innerHeight}px) scale(.6)`;
+      const mid = `translate(${(innerWidth / 2 + x) / 2 - 60}px, ${Math.min(y, innerHeight / 2) - 160}px) scale(1)`;
       const to = `translate(${x - 37}px, ${y - 62}px) scale(1.15)`; // mouth lands on the pointer
       await eater.animate(
-        [{ transform: from }, { transform: `translate(${(innerWidth / 2 + x) / 2 - 60}px, ${Math.min(y, innerHeight / 2) - 160}px) scale(1)`, offset: 0.5 }, { transform: to }],
+        [{ transform: from }, { transform: mid, offset: 0.5 }, { transform: to }],
         { duration: 450, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' },
       ).finished.catch(() => {});
     }
@@ -263,7 +265,10 @@
     curtain.classList.add('ate');
     await wait(1200);
     if (run !== pounceRun) return;
-    eater.getAnimations().forEach((a) => a.cancel());
+    hideEater();
+  }
+  function hideEater() {
+    cancelAnims(eater);
     eater.classList.remove('on');
   }
 
@@ -275,10 +280,9 @@
     stareTimer = null;
     for (const p of curtain.querySelectorAll('.pupil')) p.style.transform = '';
     curtain.classList.remove('ate');
-    eater.getAnimations().forEach((a) => a.cancel());
-    eater.classList.remove('on');
+    hideEater();
     eaten = false;
-    for (const t of ['keydown', 'keypress', 'wheel', 'touchmove']) {
+    for (const t of BLOCKED_EVENTS) {
       removeEventListener(t, swallow, { capture: true });
     }
   }
@@ -351,7 +355,7 @@
   // reset() also cancels running animations, which rejects their .finished and ends the run.
   async function playPounce(run) {
     const live = () => run === pounceRun;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!reducedMotion()) {
       await wait(450); // let the perch finish sliding in
       if (!live()) return;
       const opts = { fill: 'forwards' };

@@ -1,9 +1,7 @@
 // Options page: edits the sites and times. The worker picks changes up via storage.onChanged.
-import { CONFIG } from './config.js';
-import { parseSettings, matchPatterns } from './settings.js';
+import { MIN } from './config.js';
+import { parseSettings, matchPatterns, SETTINGS_KEY as KEY, withDefaults } from './settings.js';
 
-const KEY = 'focusCatSettings';
-const MIN = 60 * 1000;
 const $ = (id) => document.getElementById(id);
 
 function say(text, kind) {
@@ -13,7 +11,7 @@ function say(text, kind) {
 
 async function fill() {
   const { [KEY]: saved } = await chrome.storage.local.get(KEY);
-  const cfg = { ...CONFIG, ...saved };
+  const cfg = withDefaults(saved);
   $('hosts').value = cfg.trackedHosts.join('\n');
   $('limit').value = cfg.limitMs / MIN;
   $('warn').value = cfg.warnBeforeMs / MIN;

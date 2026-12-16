@@ -1,5 +1,5 @@
 // All tunable numbers live here. Reload the extension after changing them.
-const MIN = 60 * 1000;
+export const MIN = 60 * 1000;
 
 export const CONFIG = {
   // A hostname matches if it equals an entry or is a subdomain of it.

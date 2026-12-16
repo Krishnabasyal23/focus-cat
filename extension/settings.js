@@ -1,8 +1,13 @@
 // Pure parsing for the options page. No chrome.* calls, so it is unit-tested.
-const MIN = 60 * 1000;
+import { CONFIG, MIN } from './config.js';
+
+export const SETTINGS_KEY = 'focusCatSettings'; // chrome.storage.local key written by the options page
+
+// Saved settings layered over the defaults in config.js.
+export const withDefaults = (saved) => ({ ...CONFIG, ...saved });
 const HOST_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)*$/;
-export const POUNCE_STYLES = ['close', 'cover', 'sign'];
-export const CAT_LOOKS = ['black', 'orange', 'grey', 'white', 'sphynx'];
+const POUNCE_STYLES = ['close', 'cover', 'sign'];
+const CAT_LOOKS = ['black', 'orange', 'grey', 'white', 'sphynx'];
 const IP_RE = /^\d{1,3}(\.\d{1,3}){3}$/;
 
 // Accepts "tiktok.com", "www.tiktok.com" or a pasted URL. Returns a bare hostname or null.
@@ -23,6 +28,7 @@ export function parseHost(line) {
 }
 
 // Match patterns for content scripts and permissions. Ports are ignored by Chrome's matching.
+// Must agree with timer.js isTrackedUrl (exact host or any subdomain).
 export function matchPatterns(hosts) {
   return hosts.flatMap((h) =>
     h === 'localhost' || IP_RE.test(h) ? [`*://${h}/*`] : [`*://${h}/*`, `*://*.${h}/*`],

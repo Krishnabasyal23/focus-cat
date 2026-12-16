@@ -15,6 +15,7 @@ const cfg = {
   snoozeEveryMs: 60 * MIN,
   backupCloseDelayMs: 5000,
   closeGraceMs: 1500,
+  pounceStyle: 'close',
 };
 const T0 = 1_000_000_000_000;
 
@@ -138,4 +139,5 @@ test('close request is honoured only when the budget is really spent', () => {
   assert.equal(shouldClose(s, T0 + 5 * MIN, cfg), false);
   assert.equal(shouldClose(s, T0 + 10 * MIN - 1000, cfg), true); // within grace
   assert.equal(shouldClose(s, T0 + 10 * MIN, cfg), true);
+  assert.equal(shouldClose(s, T0 + 10 * MIN, { ...cfg, pounceStyle: 'sign' }), false); // blocking styles never close
 });

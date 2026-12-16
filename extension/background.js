@@ -3,19 +3,17 @@
 // MV3 workers are killed after ~30s idle, so nothing important lives in memory.
 // Every event re-derives "is an Instagram tab being looked at right now?" from the
 // browser and folds the answer into the persisted state (see timer.js).
-import { CONFIG } from './config.js';
 import * as T from './timer.js';
-import { matchPatterns } from './settings.js';
+import { matchPatterns, SETTINGS_KEY, withDefaults } from './settings.js';
 
 const KEY = 'focusCatState';
 const TICK = 'focus-cat-tick';     // 1-minute checkpoint while watching
 const BACKUP = 'focus-cat-backup'; // closes the tab if the content script never asks
-const SETTINGS = 'focusCatSettings'; // written by the options page; overrides CONFIG
 const SCRIPT_ID = 'focus-cat';
 
 async function loadConfig() {
-  const { [SETTINGS]: saved } = await chrome.storage.local.get(SETTINGS);
-  return { ...CONFIG, ...saved };
+  const { [SETTINGS_KEY]: saved } = await chrome.storage.local.get(SETTINGS_KEY);
+  return withDefaults(saved);
 }
 let configP = loadConfig();
 
@@ -124,7 +122,7 @@ async function onTick() {
 async function onBackup() {
   const s = await load();
   const cfg = await configP;
-  if (cfg.pounceStyle === 'close' && s.activeTabId != null && T.shouldClose(s, Date.now(), cfg)) {
+  if (s.activeTabId != null && T.shouldClose(s, Date.now(), cfg)) {
     await closeTab(s.activeTabId);
   } else {
     await evaluate();
@@ -144,13 +142,13 @@ async function handleMessage(msg, sender) {
     case 'pounced': {
       // The animation finished. Close the sender's tab only if the budget really is spent,
       // so a stray or early message can never close anything.
-      if (!fromPage || cfg.pounceStyle !== 'close') return { closed: false };
+      if (!fromPage) return { closed: false };
       if (!T.shouldClose(await load(), Date.now(), cfg)) return { closed: false };
       await closeTab(sender.tab.id);
       return { closed: true };
     }
     case 'getStatus':
-      return { ...T.status(await load(), Date.now(), cfg), hosts: cfg.trackedHosts };
+      return T.status(await load(), Date.now(), cfg);
     case 'snooze': {
       if (fromPage) return { ok: false, reason: 'popup-only' };
       const now = Date.now();
@@ -189,10 +187,13 @@ chrome.windows.onFocusChanged.addListener(() => fire(evaluate));
 chrome.idle.onStateChanged.addListener(() => fire(evaluate));
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local' || !changes[SETTINGS]) return;
+  const change = changes[SETTINGS_KEY];
+  if (area !== 'local' || !change) return;
   fire(async () => {
-    configP = loadConfig();
-    await registerCat();
+    configP = Promise.resolve(withDefaults(change.newValue));
+    // Only a change of sites needs the cat re-registered; times, style and look don't.
+    const hosts = (v) => JSON.stringify(withDefaults(v).trackedHosts);
+    if (hosts(change.oldValue) !== hosts(change.newValue)) await registerCat();
     await evaluate(); // the current tab may have just become tracked or untracked
   });
 });

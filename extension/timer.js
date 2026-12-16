@@ -117,6 +117,7 @@ export function snooze(state, now, cfg) {
 
 // The content script asks to be closed after its pounce animation. Only honour it if the
 // budget really is spent (with a little grace for timer drift between page and worker).
+// Only the 'close' style ever closes a tab; 'cover' and 'sign' block the page instead.
 export function shouldClose(state, now, cfg) {
-  return usedAt(state, now) >= limitOf(state, cfg) - cfg.closeGraceMs;
+  return cfg.pounceStyle === 'close' && usedAt(state, now) >= limitOf(state, cfg) - cfg.closeGraceMs;
 }
