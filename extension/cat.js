@@ -263,10 +263,38 @@
     }
     if (run !== pounceRun || !blocked) return;
     curtain.classList.add('ate');
+    crunch();
     await wait(1200);
     if (run !== pounceRun) return;
     hideEater();
   }
+  // Three quick bites of filtered noise, made on the spot with Web Audio: no sound files,
+  // no permissions. Silently skipped if the browser's autoplay rules say no.
+  function crunch() {
+    try {
+      const ac = new AudioContext();
+      const len = Math.floor(ac.sampleRate * 0.09);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+      for (let k = 0; k < 3; k++) {
+        const bite = ac.createBufferSource();
+        bite.buffer = buf;
+        bite.playbackRate.value = 0.75 + k * 0.12;
+        const tone = ac.createBiquadFilter();
+        tone.type = 'bandpass';
+        tone.frequency.value = 700 + k * 250;
+        const vol = ac.createGain();
+        vol.gain.value = 0.5;
+        bite.connect(tone).connect(vol).connect(ac.destination);
+        bite.start(ac.currentTime + k * 0.2);
+      }
+      setTimeout(() => ac.close(), 1200);
+    } catch {
+      // No audio available; the cat eats quietly.
+    }
+  }
+
   function hideEater() {
     cancelAnims(eater);
     eater.classList.remove('on');

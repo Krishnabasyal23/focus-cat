@@ -26,7 +26,7 @@ Click the toolbar icon, then **Sites and times…**
   - **cover** the page with the cat
   - show a **"Time to lock in"** sign
 
-  The cover and sign styles block the page until the budget refills. Wave the pointer at the cat there, and it watches for a few seconds before eating your cursor.
+  The cover and sign styles block the page until the budget refills. Wave the pointer at the cat there, and it watches for a few seconds before eating your cursor (with a crunch, generated in the browser, no sound files).
 
 The popup also has a **5 more minutes** snooze, usable once an hour.
 
