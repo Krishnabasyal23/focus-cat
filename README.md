@@ -1,5 +1,7 @@
 # Focus Cat 🐈‍⬛
 
+[![Tests](https://github.com/Krishnabasyal23/focus-cat/actions/workflows/test.yml/badge.svg)](https://github.com/Krishnabasyal23/focus-cat/actions/workflows/test.yml)
+
 A Chrome/Edge extension that gives you a short break on distracting sites, then a cat ends it.
 
 You get a 10-minute budget by default. It counts only while a tracked tab is the one you're actually looking at: the active tab, window focused, screen unlocked. The cat peeks in near the end. When time is up, it pounces. The budget refills after you've stayed away for 30 minutes.

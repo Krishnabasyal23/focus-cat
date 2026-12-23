@@ -1,0 +1,11 @@
+{
+  "name": "focus-cat-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node close.mjs && node block.mjs && node tamper.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.49.1"
+  }
+}

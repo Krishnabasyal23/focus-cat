@@ -6,7 +6,23 @@
 npm test
 ```
 
-There are 14 `node:test` cases in `test/timer.test.js`, covering the budget logic: host matching, what counts as watching, the ok/warn/pounce boundaries, keeping time on reopen, refilling after the cooldown, checkpoint and crash recovery, the snooze rules, and the guard on close requests. Each test that maps to an acceptance criterion in `SPEC.md` has the AC number in its name.
+There are 20 `node:test` cases. The ones in `test/timer.test.js` cover the budget logic: host matching, what counts as watching, the ok/warn/pounce boundaries, keeping time on reopen, refilling after the cooldown, checkpoint and crash recovery, the snooze rules, and the guard on close requests. Each test that maps to an acceptance criterion in `SPEC.md` has the AC number in its name.
+
+## Browser tests
+
+`test/e2e` drives a real browser with the unpacked extension through Playwright. A made-up feed stands in for instagram.com, so no real site is opened.
+
+- `close.mjs`: the options page, the tab closing when the budget runs out, and closing again on reopening.
+- `block.mjs`: the cover and sign styles block the page and lift after the refill.
+- `tamper.mjs`: the sign can't be deleted or hidden from the page.
+
+```bash
+cd test/e2e
+npm ci
+node close.mjs "/path/to/msedge"   # or run `npx playwright-core install chromium` and leave the path out
+```
+
+Leave the computer alone while they run, because time only counts while the browser window has focus. They also run on every push in GitHub Actions, using Chromium.
 
 ## Cat animation (no extension needed)
 
